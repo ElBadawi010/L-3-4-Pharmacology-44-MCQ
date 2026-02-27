@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacodynamics Revision Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Cairo:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #008080; --secondary: #004d4d; --accent: #ff9800; --bg: #f0f4f8; --text: #2d3436; --white: #ffffff; --success: #2ecc71; --error: #e74c3c; }
+        body { font-family: 'Poppins', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: var(--white); width: 95%; max-width: 700px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); padding: 25px; text-align: center; position: relative; }
+        
+        header h1 { color: var(--primary); margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+        .btn { background: linear-gradient(45deg, var(--primary), var(--secondary)); color: white; border: none; padding: 12px 30px; font-size: 1rem; border-radius: 50px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-top: 15px; transition: transform 0.2s; box-shadow: 0 4px 15px rgba(0,128,128,0.3); font-weight: 600; width: 100%; max-width: 250px; }
+        .btn:hover { transform: scale(1.02); }
+        
+        .question-box { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; text-align: left; color: var(--secondary); line-height: 1.5; }
+        .badge { display: inline-block; background: var(--accent); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; margin-bottom: 15px; font-weight: bold; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn { background: var(--white); border: 2px solid #e0e0e0; padding: 15px; border-radius: 12px; cursor: pointer; text-align: left; transition: 0.3s; font-weight: 500; color: #555; position: relative; }
+        .option-btn:hover { background: #f9f9f9; border-color: var(--primary); }
+        .option-btn.correct { background: #d4edda; border-color: var(--success); color: #155724; }
+        .option-btn.wrong { background: #f8d7da; border-color: var(--error); color: #721c24; }
+        .option-btn.disabled { pointer-events: none; opacity: 0.8; }
+        
+        /* Explanation Box - RTL for Arabic */
+        .explanation-box { display: none; background: #e8f4f8; border-right: 5px solid var(--primary); padding: 15px; margin-top: 20px; text-align: right; direction: rtl; border-radius: 8px; font-family: 'Cairo', sans-serif; font-size: 1rem; line-height: 1.6; }
+        
+        .screen { display: none; animation: fadeIn 0.4s ease; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .progress-bar { width: 100%; height: 8px; background: #eee; margin: 20px 0; border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.3s ease; }
+        
+        .contact-card { background: #f8f9fa; border: 1px dashed var(--primary); padding: 20px; border-radius: 12px; margin: 20px 0; }
+        .social-btns { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .social-link { text-decoration: none; padding: 10px 20px; border-radius: 50px; font-size: 0.9rem; color: white; }
+        .telegram { background: #0088cc; }
+        .whatsapp { background: #25d366; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div id="start-screen" class="screen active">
+        <header>
+            <h1>ElBadawi Med Academy 🩺</h1>
+            <p>Dr. El-Sayed El-Badawy</p>
+        </header>
+        <div style="margin: 25px 0;"><img src="https://cdn-icons-png.flaticon.com/512/3063/3063205.png" width="90"></div>
+        <h3 id="quiz-title-display" style="color:var(--accent);">Pharmacodynamics Revision</h3>
+        <p>44 Questions | Full Module Exam</p>
+        <button class="btn" onclick="startQuiz()">Start Challenge</button>
+    </div>
+
+    <div id="quiz-screen" class="screen">
+        <div class="progress-bar"><div id="progress" class="progress-fill"></div></div>
+        <div id="timer" style="color:var(--error); font-weight:bold; margin-bottom:10px;"></div>
+        
+        <div class="question-box" id="question-text"></div>
+        <div class="options" id="options-container"></div>
+        
+        <div id="explanation" class="explanation-box">
+            <strong>💡 دكتور السيد بيوضحلك:</strong><br>
+            <span id="explanation-text"></span>
+        </div>
+        
+        <button id="next-btn" class="btn" style="display:none;" onclick="nextQuestion()">Next Question ➡️</button>
+    </div>
+
+    <div id="result-screen" class="screen">
+        <h2>Exam Complete!</h2>
+        <div style="font-size:3rem; font-weight:bold; color:var(--primary);" id="final-score">0%</div>
+        <div style="background:var(--accent); color:white; padding:5px 20px; border-radius:20px; font-weight:700; margin-bottom:20px;" id="rank-text">Student</div>
+        
+        <div class="contact-card">
+            <strong>👨‍⚕️ Send Score to Dr. El-Sayed:</strong>
+            <p style="margin:5px 0 10px 0;">Please forward your result for evaluation.</p>
+            <div style="font-weight:600;">📱 01065615878 | 💬 @ElBadawi010</div>
+            <div class="social-btns">
+                <a href="#" id="tg-share" target="_blank" class="social-link telegram">Telegram</a>
+                <a href="#" id="wa-share" target="_blank" class="social-link whatsapp">WhatsApp</a>
+            </div>
+        </div>
+        <button class="btn" onclick="location.reload()">Restart 🔄</button>
+    </div>
+    <footer style="margin-top:25px; font-size:0.8rem; color:#aaa;">Prepared by: Dr. El-Sayed El-Badawy</footer>
+</div>
+
+<audio id="sound-correct" src="https://actions.google.com/sounds/v1/cartoon/magic_chime.ogg"></audio>
+<audio id="sound-wrong" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+    const quizTitle = "Pharmacodynamics Revision";
+
+    const mcqQuestions = [
+        {
+            question: "If 10 mg of naproxen produces the same analgesic response as 100 mg of ibuprofen, which of the following statements is correct?",
+            options: ["a. Naproxen is more efficacious than is ibuprofen.", "b. Naproxen is more potent than ibuprofen.", "c. Naproxen is a full agonist, and ibuprofen is a partial agonist.", "d. Naproxen is a competitive antagonist.", "e. Naproxen is a better drug to take for pain relief than is ibuprofen."],
+            correct: 1,
+            explanation: "بص يا دكتور، طالما الـ Naproxen إدى نفس الـ Effect بجرعة أقل بكتير (10mg vs 100mg)، يبقى هو الـ More Potent. الـ Potency هي القوة، والجرعة الأقل تكسب. [Page: 2]"
+        },
+        {
+            question: "Which of the following parameters is used to define the relation between the desired therapeutic effect and the toxic effect?",
+            options: ["A. Potency.", "B. Intrinsic activity.", "C. Therapeutic index.", "D. Efficacy.", "E. Bioavailability."],
+            correct: 2,
+            explanation: "الـ Therapeutic Index (TI) هو المؤشر اللي بنعرف منه أمان الدواء، وهو النسبة بين الجرعة السامة والجرعة العلاجية. [Page: 3]"
+        },
+        {
+            question: "Which of the following factors will determine the number of drug receptor complexes formed?",
+            options: ["A. Efficacy of the drug.", "B. Receptor affinity for the drug.", "C. Therapeutic index of the drug.", "D. Half-life of the drug.", "E. Rate of renal secretion."],
+            correct: 1,
+            explanation: "عدد الـ complexes بيعتمد أساساً على الـ Affinity، يعني حب الدواء للـ receptor وقدرته إنه يمسك فيه. [Page: 4]"
+        },
+        {
+            question: "Which of the following is a criteria of a irreversible competitive antagonists?",
+            options: ["A. Alters the mechanism of action of an agonist.", "B. Alters the potency of an agonist.", "C. Shifts the dose-response curve of an agonist to the right.", "D. Decreases the maximum response to an agonist.", "E. Binds to the same site on the receptor as the agonist."],
+            correct: 3,
+            explanation: "الـ Irreversible Antagonist بيمسك في المستقبل ومش بيسيبه، فكأنه لغى جزء من المستقبلات دي، وعشان كده الـ Maximum Response بتقل ومبتوصلش للـ Emax. [Page: 5]"
+        },
+        {
+            question: "Two diuretic drugs have the same mechanism of diuretic action. Drug (A) in a dose of 5 mg produces the same magnitude of diuresis as 500 mg of drug (B). This suggests that:",
+            options: ["A. Drug (B) is less efficacious than drug (A).", "B. Drug (A) is about 100 times more potent than drug (B).", "C. Toxicity of drug (A) is less than that of drug (B).", "D. Drug (A) is a safer drug than drug (B).", "E. Drug (A) will have a shorter duration of action than drug (B)."],
+            correct: 1,
+            explanation: "عملية حسابية بسيطة: دواء (A) بيحتاج 5 ملي بس عشان يعمل نفس تأثير 500 ملي من دواء (B). يعني (A) أقوى 100 مرة (500 ÷ 5 = 100). [Page: 6]"
+        },
+        {
+            question: "Which of the following terms best describes the antagonism of Broncho constrictor effect of leukotrienes by bronchodilator terbutaline in a patient with bronchial asthma?",
+            options: ["a. Physical antagonism.", "b. Competitive antagonism.", "c. Physiological antagonism.", "d. Chemical antagonism", "e. Non-competitive antagonism"],
+            correct: 2,
+            explanation: "هنا عندنا مادتين بيشتغلوا على Receptors مختلفة خالص (Leukotrienes وليهم مستقبلاتهم، والـ Terbutaline بيشتغل على Beta-2)، بس الاتنين بيدوا تأثير عكس بعض على نفس العضو. ده Physiological Antagonism. [Page: 7]"
+        },
+        {
+            question: "Which ONE of the following is TRUE about a competitive reversible antagonism?",
+            options: ["(a) Antagonism cannot be completely reversed by increased dose of the agonist", "(b) An agonist cannot displace an antagonists from the receptor", "(c) Agonists and antagonists bind to the same receptor", "(d) Dose-response curve of an agonists shifts to the left"],
+            correct: 2,
+            explanation: "في الـ Competitive Reversible، الدواء والـ Antagonist بيبقوا بيتخانقوا على نفس الكرسي (Same Receptor). وعشان هو Reversible، لو زودنا جرعة الـ Agonist بنقدر نطرده. [Page: 8]"
+        },
+        {
+            question: "What are adverse drug reactions (ADRs)?",
+            options: ["A. The synergistic effects that are seen when some drugs are administered concurrently.", "B. Responses to increased drug doses required to achieve the same physiological outcome.", "C. Unintended alternative physiological responses caused by the drug that cause harm to the patient.", "D. Harmful chemical interactions between two drugs that are used to treat the same clinical symptoms.", "E. The antagonistic effects that are seen when some drugs are administered concurrently."],
+            correct: 2,
+            explanation: "الـ ADRs هي الآثار الضارة غير المقصودة (Unintended) اللي بتحصل مع الجرعات العادية للدواء. [Page: 9]"
+        },
+        {
+            question: "Quantal dose-response curves are often:",
+            options: ["A. Used for determining the therapeutic index of a drug", "B. Used for determining the maximal efficacy of a drug", "C. Invalid in the presence of inhibitors of the drug being studied", "D. Obtainable from the study of intact subjects but not from isolated tissue preparations", "E. Used to determine the maximal response to the drug"],
+            correct: 0,
+            explanation: "الـ Quantal Curve ده اللي بنستخدمه في الـ Population عشان نعرف مين مات ومين عاش (ED50 & LD50)، ومنها بنحسب الـ Therapeutic Index. [Page: 10]"
+        },
+        {
+            question: "A drug that binds to a receptor and produces a biological response that mimics the response to the endogenous ligand is known as",
+            options: ["(A) Agonist", "(B) Antagonist", "(C) Functional antagonist", "(D) Partial agonist", "(E) Partial antagonist"],
+            correct: 0,
+            explanation: "الدواء اللي يدخل يمسك في المستقبل ويشغله ويدي نفس تأثير المادة الطبيعية (Endogenous ligand) بنسميه Agonist. [Page: 11]"
+        },
+        {
+            question: "Which of the following describes a narrow therapeutic index?",
+            options: ["(A) The chance of toxicity is remote at the therapeutic dose", "(B) The ratio of TD50 to ED50 equals 1", "(C) The ratio of TD50 to ED50 is less than 1", "(D) The therapeutic dose approaches the toxic dose", "(E) The therapeutic dose is much greater than the toxic dose"],
+            correct: 3,
+            explanation: "يعني إيه Narrow Therapeutic Index؟ يعني الفرق بين الجرعة اللي بتعالج والجرعة اللي بتموت صغير جداً. [Page: 12]"
+        },
+        {
+            question: "Which of the following drug equations exemplifies the concepts of synergism?",
+            options: ["(A) Drug AB > Drug A + Drug B", "(B) Drug AB = Drug A = Drug B", "(C) Drug AB < Drug A < Drug B", "(D) Drug AB = Drug B > Drug A", "(E) Drug AB = Drug B + Drug A"],
+            correct: 0,
+            explanation: "الـ Synergism يعني (1 + 1 > 2). يعني مفعول الدوايين مع بعض أقوى بكتير من مجموعهم منفصلين. [Page: 13]"
+        },
+        {
+            question: "The phrase \"ability to bind to a receptor\" fits the definition of",
+            options: ["A. Agonist", "B. Efficacy", "C. Antagonist", "D. Potency", "E. Affinity"],
+            correct: 4,
+            explanation: "القدرة على الارتباط (Binding) بالمستقبل بنسميها Affinity. [Page: 14]"
+        },
+        {
+            question: "A drug is said to be reversible antagonist when",
+            options: ["A. It blocks the receptors by making covalent bond with them", "B. The duration of blockade is too long", "C. Increasing the dose of the agonist will reverse the block", "D. The response curve of the agonist in the presence of this drug is not parallel to that of the agonist alone", "E. Termination of the drug effect depends on synthesis of new receptors"],
+            correct: 2,
+            explanation: "الـ Reversible Antagonist ده زي المنافس الشريف، لو زودت عدد لعيبة فريقك (Agonist dose)، تقدر تكسبه وتطرده من الملعب. [Page: 15]"
+        },
+        {
+            question: "An exaggerated normal pharmacological response to usual dose of drug is termed",
+            options: ["A. Tolerance", "B. Idiosyncrasy", "C. Tachyphylaxis", "D. Hypersensitivity", "E. Supersensitivity"],
+            correct: 4,
+            explanation: "لما الجسم يدي رد فعل مبالغ فيه (Exaggerated) لنفس الجرعة العادية، دي بنسميها Supersensitivity (أو أحياناً Hyper-susceptibility). [Page: 16]"
+        },
+        {
+            question: "Which of the following describes an agonist?",
+            options: ["a) Any substance that brings about a change in biologic function through its chemical action", "b) A specific regulatory molecule in the biologic system where a drug interacts", "c) A drug that binds to a receptor and stimulates cellular activity.", "d) A drug that binds to a receptor and inhibits or opposes cellular activity", "e) A drug directed at parasites infecting the patient"],
+            correct: 2,
+            explanation: "تعريف مباشر: Agonist هو الدواء اللي بيمسك (Binds) وبيحفز (Stimulates) الخلية. [Page: 17]"
+        },
+        {
+            question: "Choose the term which is likely to be associated with description of a drug response: immunologically mediated reaction to drug observed soon after administration.",
+            options: ["A. Anaphylaxis.", "B. Hyposensitivity.", "C. super sensitivity.", "D. Tolerance", "E. Tachyphylaxis."],
+            correct: 0,
+            explanation: "طالما قالك (Immunologically mediated) يعني جهاز المناعة داخل في الموضوع، ورد فعل سريع، يبقى ده تفاعل حساسية خطير بنسميه Anaphylaxis. [Page: 18]"
+        },
+        {
+            question: "Choose the term which is likely to be associated: a rapid reduction in the effect of a given dose of a drug after only use for 2 days.",
+            options: ["A. Anaphylaxis.", "B. Hyposensitivity.", "C. super sensitivity.", "D. Tolerance", "E. Tachyphylaxis."],
+            correct: 4,
+            explanation: "لما مفعول الدواء يقل بسرعة جداً (Rapid reduction) خلال فترة قصيرة (ساعات أو أيام) بنسمي ده Tachyphylaxis. [Page: 19]"
+        },
+        {
+            question: "Choose the term: hyperreactivity to a drug seen as a result of denervation",
+            options: ["A. Anaphylaxis.", "B. Hyposensitivity.", "C. super sensitivity.", "D. Tolerance", "E. Tachyphylaxis."],
+            correct: 2,
+            explanation: "لما العصب يتقطع (Denervation)، المستقبلات بتزيد جداً (Up-regulation) فالعضو بيبقى حساس جداً لأي كمية دواء بسيطة. دي Supersensitivity. [Page: 20]"
+        },
+        {
+            question: "An exaggerated normal pharmacological response to usual dose of a drug is termed",
+            options: ["A. Tolerance", "B. Hypersensitivity", "C. Tachyphylaxis", "D. Idiosyncrasy", "E. Hyper-susceptibility"],
+            correct: 4,
+            explanation: "تكرار لنفس الفكرة. رد الفعل المبالغ فيه للجرعة العادية بنسميه Hyper-susceptibility (أو Intolerance). [Page: 21]"
+        },
+        {
+            question: "Isoproterenol produces maximal contraction of cardiac muscle in a manner similar to epinephrine. Which of the following describes isoproterenol?",
+            options: ["A. partial agonist.", "B. Full agonist", "C. Inverse agonist", "D. Irreversible antagonist", "E. Competitive antagonism"],
+            correct: 1,
+            explanation: "طالما الدواء قدر يدي الـ Maximal Response زيه زي المادة الطبيعية (Epinephrine)، يبقى ده Full Agonist. [Page: 22]"
+        },
+        {
+            question: "Two drugs may act on the same tissue or organ through independent receptors, resulting in effects in opposite directions. This is known as:",
+            options: ["A. physiologic antagonism", "B. chemical antagonism", "C. physical antagonism", "D. pharmacologic antagonism", "E. Pharmacokinetic antagonism"],
+            correct: 0,
+            explanation: "مستقبلات مختلفة (Independent receptors) + تأثير عكسي = Physiological Antagonism. [Page: 23]"
+        },
+        {
+            question: "In the presence of naloxone, a higher concentration of morphine is required to elicit full pain relief. Naloxone by itself has no effect. Which is correct?",
+            options: ["A. Naloxone is a competitive antagonist.", "B. Morphine is a full agonist, and naloxone is a partial agonist.", "C. Morphine is less efficacious than is naloxone.", "D. Morphine is less potent than is naloxone.", "E. Naloxone is a noncompetitive antagonist."],
+            correct: 0,
+            explanation: "الـ Naloxone لوحده مبيعملش حاجة، لكن بيقدر يزيح منحنى المورفين لليمين، وممكن نتغلب عليه بزيادة جرعة المورفين، يبقى ده Competitive Antagonist. [Page: 24]"
+        },
+        {
+            question: "A 33-year-old pregnant woman begins taking Drug X... No adverse effects in animal models, but no human studies. Which FDA Pregnancy Category?",
+            options: ["(A) A", "(B) B", "(C) C", "(D) D", "(E) X"],
+            correct: 1,
+            explanation: "تصنيف الـ FDA: لو مفيش خطر في الحيوانات بس مفيش دراسات كافية على البشر، بيبقى Category B. [Page: 25]"
+        },
+        {
+            question: "Which statement about partial agonists is true?",
+            options: ["A. Always cause a maximal response", "B. Have affinity but no efficacy.", "C. Have affinity and efficacy.", "D. Have an agonistic effect but only ever achieve a submaximal response"],
+            correct: 3,
+            explanation: "الـ Partial Agonist بيمسك في المستقبل (Affinity) بس بيدي مفعول ضعيف مش كامل (Submaximal response). [Page: 26]"
+        },
+        {
+            question: "Efficacy of a drug refers to:",
+            options: ["(a) Affinity of drug to bind to receptors", "(b) Affinity of drug that binds to receptors and activates it", "(c) Dose that requires to produce response", "(d) Maximum response a drug can produce"],
+            correct: 3,
+            explanation: "الـ Efficacy هي أقصى مفعول يقدر الدواء يعمله (Maximum Response) بغض النظر عن الجرعة. [Page: 27]"
+        },
+        {
+            question: "The maximum effect of a drug is defined by its :",
+            options: ["a. Therapeutic index", "b. Potency", "c. Efficacy", "d. Adversity"],
+            correct: 2,
+            explanation: "نفس فكرة السؤال اللي قبله. أقصى تأثير = Efficacy. [Page: 28]"
+        },
+        {
+            question: "Partial agonist possess:",
+            options: ["(a) Max. intrinsic activity and low affinity", "(b) High intrinsic activity and no affinity", "(c) Low intrinsic activity and high affinity", "(d) Low intrinsic activity and low affinity"],
+            correct: 2,
+            explanation: "الـ Partial agonist عنده Affinity عالية (بيمسك كويس) بس Intrinsic Activity قليلة (أكبر من صفر وأقل من 1). [Page: 29]"
+        },
+        {
+            question: "True about partial agonist is :",
+            options: ["a. Produces maximal effect", "b. Supramaximal effect", "c. Produces submaximal effect", "d. Effect in opposite direction"],
+            correct: 2,
+            explanation: "الـ Partial agonist دايماً بيدي Submaximal effect مقارنة بالـ Full agonist. [Page: 30]"
+        },
+        {
+            question: "Which of the following terms best describes a drug that blocks the action of adrenaline at its receptors by occupying those receptors without activating them?",
+            options: ["(a) Pharmacologic antagonist", "(b) Non competitive antagonist", "(c) Physiologic antagonist", "(d) Chemical antagonist"],
+            correct: 0,
+            explanation: "بيمسك في الـ Receptor ويقفله من غير ما يشغله، ده تعريف الـ Pharmacologic Antagonist. [Page: 31]"
+        },
+        {
+            question: "Physiological antagonism is found in:",
+            options: ["(a) Isoprenaline and salbutamol", "(b) Isoprenaline and adrenaline", "(c) Isoprenaline and propanolol", "(d) Adrenaline and histamine", "(e) Salbutamol and leukotrienes"],
+            correct: 3,
+            explanation: "مثال كلاسيكي: الأدرينالين بيوسع الشعب، والهيستامين بيضيقها. كل واحد بيشتغل على مستقبل خاص بيه وتأثيرهم عكس بعض. [Page: 32]"
+        },
+        {
+            question: "When two different chemicals act on two different receptors and their response is opposite to each other on the same cell, this is called as:",
+            options: ["(a) Physiological antagonism", "(b) Chemical antagonism", "(c) Reversible antagonism", "(d) Competitive antagonism"],
+            correct: 0,
+            explanation: "تكرار للتعريف: Physiological antagonism. [Page: 33]"
+        },
+        {
+            question: "The study of how variation in the human genome affect the response to medications is known as?",
+            options: ["(a) Pharmacogenomics", "(b) Pharmacokinetics", "(c) Pharmacotherapeutics", "(d) Pharmacovigilance"],
+            correct: 0,
+            explanation: "دراسة تأثير الجينات (Genome) على استجابة الجسم للدواء اسمها Pharmacogenomics. [Page: 34]"
+        },
+        {
+            question: "Idiosyncrasy is :",
+            options: ["a. A genetically determined abnormal reaction of drugs", "b. A characteristic toxic effect at therapeutic doses", "c. An altered physiological state produced by repeated drugs use", "d. An immunologically mediated reaction"],
+            correct: 0,
+            explanation: "الـ Idiosyncrasy دي استجابة غير طبيعية للدواء بسبب خلل جيني (Genetically determined). [Page: 35]"
+        },
+        {
+            question: "At pharmacological doses unwanted unavoidable effects are called :",
+            options: ["a. Side effects", "b. Idiosyncratic reaction", "c. Toxicity", "d. Pharmacogenetics"],
+            correct: 0,
+            explanation: "دي الآثار الجانبية العادية (Side effects) اللي بتحصل مع الجرعات العلاجية. [Page: 36]"
+        },
+        {
+            question: "Drug with low therapeutic index indicates:",
+            options: ["a. Can be used IV", "b. Can be used oral", "c. Given in very tiny doses", "d. Potentially toxic substance"],
+            correct: 3,
+            explanation: "يعني الجرعة العلاجية قريبة جداً من الجرعة السامة، فالدواء ده خطير Potentially toxic. [Page: 37]"
+        },
+        {
+            question: "When a drug with no action increase the drug with certain action this is called:",
+            options: ["a. Potentiation", "b. Addition", "c. Synergism", "d. Reversal"],
+            correct: 0,
+            explanation: "دواء (صفر مفعول) + دواء (1 مفعول) = نتيجة أكبر من 1. ده اسمه Potentiation. [Page: 37]"
+        },
+        {
+            question: "The combined effect of both drugs equal the algebraic sum of each drug effect:",
+            options: ["a. Synergism", "b. Potentiation", "c. Addition", "d. Antagonism"],
+            correct: 2,
+            explanation: "لما نجمع تأثير الدوايين زي ما هما (1 + 1 = 2). ده اسمه Addition. [Page: 38]"
+        },
+        {
+            question: "Idiosyncrasy means:",
+            options: ["a. Drug antagonism", "b. Hypersensitivity reaction", "c. Inherent abnormal reaction to drug", "d. Exaggerated response to drug"],
+            correct: 2,
+            explanation: "تكرار: Inherent abnormal reaction due to genetics. [Page: 39]"
+        },
+        {
+            question: "Teratogencity of a drug means:",
+            options: ["a. Bad effects of drugs on fetus", "b. Intolerance to drugs", "c. Allergy to drugs", "d. Carcinogenicity of drugs"],
+            correct: 0,
+            explanation: "تأثير الدواء المشوه للأجنة (Fetus). [Page: 39]"
+        },
+        {
+            question: "When drug A with 25 mg produce the same effect of drug B with 100 mg this means that:",
+            options: ["a. Drug B is more potent than drug A", "b. Drug A is more potent than drug B", "c. Drug A is less effective than drug B", "d. Both drugs are equally potent"],
+            correct: 1,
+            explanation: "Drug A عمل نفس المفعول بجرعة أقل، يبقى A is more potent. [Page: 40]"
+        },
+        {
+            question: "Tachyphylaxis is:",
+            options: ["a. Addition of two drugs", "b. A kind of allergy", "c. A rapidly developing tolerance", "d. Synergistic action"],
+            correct: 2,
+            explanation: "هي Rapidly developing tolerance بتحصل بسرعة جداً. [Page: 40]"
+        },
+        {
+            question: "An undesirable effect of a drug that occurs at therapeutic doses:",
+            options: ["a. Side effect", "b. Overdose", "c. Tolerance", "d. Allergy"],
+            correct: 0,
+            explanation: "تعريف الـ Side effect. [Page: 41]"
+        },
+        {
+            question: "The antagonism between glucagon and insulin on blood glucose is:",
+            options: ["a. Physical antagonism", "b. Chemical antagonism", "c. Physiological antagonism", "d. Competitive antagonism"],
+            correct: 2,
+            explanation: "واحد بيعلي السكر والتاني بيوطيه، كل واحد بطريقته ومستقبلاته. يبقى Physiological Antagonism. [Page: 41]"
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timer;
+    const timePerQuestion = 45; 
+
+    document.getElementById('quiz-title-display').innerText = quizTitle;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        resetState();
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('question-text').innerText = (currentQuestionIndex + 1) + ". " + currentQuestion.question;
+        
+        const progressPercent = ((currentQuestionIndex) / mcqQuestions.length) * 100;
+        document.getElementById('progress').style.width = progressPercent + "%";
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+
+        currentQuestion.options.forEach((option, index) => {
+            const button = document.createElement('button');
+            button.innerText = option;
+            button.classList.add('option-btn');
+            button.onclick = () => selectAnswer(index, button);
+            container.appendChild(button);
+        });
+        
+        startTimer();
+    }
+
+    function resetState() {
+        clearInterval(timer);
+        document.getElementById('next-btn').style.display = 'none';
+        document.getElementById('explanation').style.display = 'none';
+        document.getElementById('timer').innerText = '';
+    }
+
+    function startTimer() {
+        let timeLeft = timePerQuestion;
+        document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timer').innerText = `⏳ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timer);
+                disableOptions();
+                const currentQuestion = mcqQuestions[currentQuestionIndex];
+                const allButtons = document.querySelectorAll('.option-btn');
+                allButtons[currentQuestion.correct].classList.add('correct');
+                playSound('wrong');
+                showExplanation();
+                document.getElementById('next-btn').style.display = 'block';
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIndex, btn) {
+        clearInterval(timer);
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        const correctIndex = currentQuestion.correct;
+        const allButtons = document.querySelectorAll('.option-btn');
+
+        if (selectedIndex === correctIndex) {
+            btn.classList.add('correct');
+            score++;
+            playSound('correct');
+        } else {
+            btn.classList.add('wrong');
+            allButtons[correctIndex].classList.add('correct');
+            playSound('wrong');
+        }
+
+        disableOptions();
+        showExplanation();
+        document.getElementById('next-btn').style.display = 'block';
+    }
+
+    function disableOptions() {
+        const allButtons = document.querySelectorAll('.option-btn');
+        allButtons.forEach(button => button.classList.add('disabled'));
+    }
+
+    function showExplanation() {
+        const currentQuestion = mcqQuestions[currentQuestionIndex];
+        document.getElementById('explanation-text').innerText = currentQuestion.explanation;
+        document.getElementById('explanation').style.display = 'block';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < mcqQuestions.length) {
+            loadQuestion();
+        } else {
+            showResults();
+        }
+    }
+
+    function showResults() {
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+        
+        const percentage = Math.round((score / mcqQuestions.length) * 100);
+        document.getElementById('final-score').innerText = percentage + "%";
+        
+        let rank = "Fail (راسب)";
+        if (percentage >= 90) rank = "Excellent (ممتاز) 🌟";
+        else if (percentage >= 80) rank = "Very Good (جيد جداً) 👏";
+        else if (percentage >= 65) rank = "Good (جيد) 👍";
+        else if (percentage >= 50) rank = "Pass (مقبول) 😐";
+        
+        document.getElementById('rank-text').innerText = rank;
+
+        const message = `Hello Dr. El-Sayed, I completed the exam: [${quizTitle}]\nScore: ${percentage}% (${score}/${mcqQuestions.length})\nRank: ${rank}`;
+        const encodedMsg = encodeURIComponent(message);
+        
+        document.getElementById('tg-share').href = `https://t.me/ELBADAWI010?text=${encodedMsg}`;
+        document.getElementById('wa-share').href = `https://wa.me/201065615878?text=${encodedMsg}`;
+    }
+
+    function playSound(type) {
+        const id = type === 'correct' ? 'sound-correct' : 'sound-wrong';
+        document.getElementById(id).play().catch(e => {});
+    }
+</script>
+</body>
+</html>
